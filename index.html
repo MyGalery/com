@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeri • Moment</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .heading-font { font-family: 'Playfair Display', serif; }
+
+    .gallery-img {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .gallery-img:hover {
+      transform: scale(1.08);
+      filter: brightness(0.85);
+    }
+  </style>
+</head>
+<body class="bg-zinc-950 text-white">
+
+  <nav class="fixed top-0 w-full bg-black/80 backdrop-blur-md z-50 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-camera text-2xl text-amber-400"></i>
+        <h1 class="heading-font text-2xl font-bold">Moment</h1>
+      </div>
+    </div>
+  </nav>
+
+  <header class="h-screen flex items-center justify-center relative overflow-hidden">
+    <div class="absolute inset-0 bg-[url('mantai.jpg')] bg-cover bg-center">
+      <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-black/70 to-black"></div>
+    </div>
+    <div class="relative text-center px-6">
+      <h2 class="heading-font text-6xl md:text-7xl font-bold mb-4">Kenangan Terindah</h2>
+      <p class="text-xl text-gray-300">Koleksi foto pribadi</p>
+    </div>
+  </header>
+
+  <section class="max-w-7xl mx-auto px-6 py-16">
+    <h2 class="heading-font text-5xl font-bold mb-10 text-center">Galeri Ku</h2>
+
+    <div class="flex flex-wrap gap-3 justify-center mb-12">
+      <button onclick="filterCategory('all')" class="px-6 py-3 bg-white text-black rounded-full font-medium hover:bg-amber-400 transition-all">Semua</button>
+      <button onclick="filterCategory('teman')" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-full font-medium transition-all">Bersama Teman</button>
+      <button onclick="filterCategory('mygirl')" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-full font-medium transition-all">Bersama MyGirl</button>
+      <button onclick="filterCategory('motor')" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-full font-medium transition-all">Motor Nyeni</button>
+      <button onclick="filterCategory('pemandangan')" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-full font-medium transition-all">Pemandangan</button>
+      <button onclick="filterCategory('pantai')" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-full font-medium transition-all">Pantai</button>
+      <button onclick="filterCategory('muncak')" class="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-full font-medium transition-all">Muncak</button>
+    </div>
+
+    <div id="gallery-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="fixed inset-0 bg-black/95 hidden flex items-center justify-center z-[100] p-4">
+    <div class="max-w-5xl w-full">
+      <div class="flex justify-between mb-4">
+        <h3 id="modal-title" class="text-xl font-medium"></h3>
+        <button onclick="closeLightbox()" class="text-4xl leading-none hover:text-amber-400">×</button>
+      </div>
+      <img id="modal-image" class="w-full max-h-[80vh] object-contain rounded-2xl" alt="">
+      <div class="flex justify-between mt-6">
+        <button onclick="prevImage()" class="flex items-center gap-2 text-lg hover:text-amber-400">← Sebelumnya</button>
+        <button onclick="nextImage()" class="flex items-center gap-2 text-lg hover:text-amber-400">Selanjutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const images = [
+      // Bersama Teman
+      { id: 1, src: "bersamateman.jpg", category: "teman", title: "Bersama Teman", desc: "Liburan bareng" },
+      { id: 2, src: "bersamateman.jpg", category: "teman", title: "Bersama Teman", desc: "Momen seru" },
+      { id: 3, src: "bersamateman.jpg", category: "teman", title: "Bersama Teman", desc: "Kumpul bersama" },
+      { id: 4, src: "bersamateman.jpg", category: "teman", title: "Bersama Teman", desc: "Roadtrip" },
+      { id: 5, src: "bersamateman.jpg", category: "teman", title: "Bersama Teman", desc: "Selfie squad" },
+
+      // Bersama MyGirl
+      { id: 6, src: "bersamamygirl.jpg", category: "mygirl", title: "Bersama MyGirl", desc: "Date romantis" },
+      { id: 7, src: "bersamamygirl.jpg", category: "mygirl", title: "Bersama MyGirl", desc: "Moment manis" },
+      { id: 8, src: "bersamamygirl.jpg", category: "mygirl", title: "Bersama MyGirl", desc: "Couple time" },
+      { id: 9, src: "bersamamygirl.jpg", category: "mygirl", title: "Bersama MyGirl", desc: "Sunset bareng" },
+      { id: 10, src: "bersamamygirl.jpg", category: "mygirl", title: "Bersama MyGirl", desc: "Pelukan hangat" },
+
+      // Motor Nyeni
+      { id: 11, src: "motornyeni.jpg", category: "motor", title: "Motor Nyeni", desc: "Ride santai" },
+      { id: 12, src: "motornyeni.jpg", category: "motor", title: "Motor Nyeni", desc: "Jalur gunung" },
+      { id: 13, src: "motornyeni.jpg", category: "motor", title: "Motor Nyeni", desc: "Tracking malam" },
+      { id: 14, src: "motornyeni.jpg", category: "motor", title: "Motor Nyeni", desc: "Sunrise ride" },
+      { id: 15, src: "motornyeni.jpg", category: "motor", title: "Motor Nyeni", desc: "Parkir di spot" },
+
+      // Pemandangan
+      { id: 16, src: "pemandangan.jpg", category: "pemandangan", title: "Pemandangan", desc: "View indah" },
+      { id: 17, src: "pemandangan.jpg", category: "pemandangan", title: "Pemandangan", desc: "Sawah & gunung" },
+      { id: 18, src: "pemandangan.jpg", category: "pemandangan", title: "Pemandangan", desc: "Lembah hijau" },
+      { id: 19, src: "pemandangan.jpg", category: "pemandangan", title: "Pemandangan", desc: "Langit biru" },
+      { id: 20, src: "pemandangan.jpg", category: "pemandangan", title: "Pemandangan", desc: "Kabut pagi" },
+
+      // Pantai (mantai.jpg)
+      { id: 21, src: "mantai.jpg", category: "pantai", title: "Pantai", desc: "Ombak sore" },
+      { id: 22, src: "mantai.jpg", category: "pantai", title: "Pantai", desc: "Pasir putih" },
+      { id: 23, src: "mantai.jpg", category: "pantai", title: "Pantai", desc: "Sunset pantai" },
+      { id: 24, src: "mantai.jpg", category: "pantai", title: "Pantai", desc: "Bermain air" },
+      { id: 25, src: "mantai.jpg", category: "pantai", title: "Pantai", desc: "View pantai" },
+
+      // Muncak
+      { id: 26, src: "muncak.jpg", category: "muncak", title: "Muncak", desc: "Di puncak" },
+      { id: 27, src: "muncak.jpg", category: "muncak", title: "Muncak", desc: "Pendakian" },
+      { id: 28, src: "muncak.jpg", category: "muncak", title: "Muncak", desc: "Kabut puncak" },
+      { id: 29, src: "muncak.jpg", category: "muncak", title: "Muncak", desc: "Summit moment" },
+      { id: 30, src: "muncak.jpg", category: "muncak", title: "Muncak", desc: "Pagi di gunung" }
+    ];
+
+    let currentFilter = 'all';
+    let currentIndex = 0;
+    let currentImages = [];
+
+    function renderGallery(filtered) {
+      currentImages = filtered;
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+
+      filtered.forEach((img, index) => {
+        const div = document.createElement('div');
+        div.className = "group relative overflow-hidden rounded-3xl cursor-pointer shadow-2xl";
+        div.innerHTML = `
+          <img src="${img.src}" class="gallery-img w-full aspect-video object-cover">
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 p-5">
+            <h3 class="font-semibold">${img.title}</h3>
+            <p class="text-sm text-gray-300">${img.desc}</p>
+          </div>
+        `;
+        div.onclick = () => openLightbox(index);
+        grid.appendChild(div);
+      });
+    }
+
+    function filterCategory(cat) {
+      currentFilter = cat;
+      const filtered = cat === 'all' ? images : images.filter(img => img.category === cat);
+      renderGallery(filtered);
+    }
+
+    function openLightbox(index) {
+      currentIndex = index;
+      const img = currentImages[index];
+      document.getElementById('modal-image').src = img.src;
+      document.getElementById('modal-title').textContent = img.title;
+      document.getElementById('lightbox').classList.remove('hidden');
+      document.getElementById('lightbox').classList.add('flex');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+      document.getElementById('lightbox').classList.remove('flex');
+    }
+
+    function nextImage() {
+      currentIndex = (currentIndex + 1) % currentImages.length;
+      const img = currentImages[currentIndex];
+      document.getElementById('modal-image').src = img.src;
+      document.getElementById('modal-title').textContent = img.title;
+    }
+
+    function prevImage() {
+      currentIndex = (currentIndex - 1 + currentImages.length) % currentImages.length;
+      const img = currentImages[currentIndex];
+      document.getElementById('modal-image').src = img.src;
+      document.getElementById('modal-title').textContent = img.title;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (document.getElementById('lightbox').classList.contains('hidden')) return;
+      if (e.key === "ArrowRight") nextImage();
+      if (e.key === "ArrowLeft") prevImage();
+      if (e.key === "Escape") closeLightbox();
+    });
+
+    window.onload = () => renderGallery(images);
+  </script>
+</body>
+</html>
